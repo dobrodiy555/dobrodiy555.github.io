@@ -232,7 +232,9 @@
       const SOUND_KEY = 'minesweeper-sound-enabled';
       const sounds = {
         pop: new Audio('sounds/pop.mp3'),
-        explosion: new Audio('sounds/explosion.mp3')
+        explosion: new Audio('sounds/explosion.mp3'),
+        flag: new Audio('sounds/flag.mp3'),
+        victory: new Audio('sounds/victory.mp3')
       };
       let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'false';
       let record = Number(localStorage.getItem(RECORD_KEY));
@@ -351,9 +353,10 @@
           getNeighbors(r, c).forEach(n => handleLeftClick(n.r, n.c, soundBatch));
         }
 
-        if (openedCount === ROWS * COLS - MINES) {
+        if (!gameOver && openedCount === ROWS * COLS - MINES) {
           gameOver = true;
           statusEl.textContent = 'Победа!';
+          playSound('victory');
           updateRecord();
         }
 
@@ -371,7 +374,7 @@
 
         cell.flag = !cell.flag;
         cell.el.textContent = cell.flag ? '🚩' : '';
-        playSound('pop');
+        playSound(cell.flag ? 'flag' : 'pop');
         const flagsCount = grid.flat().filter(item => item.flag).length;
         minesLeftEl.textContent = MINES - flagsCount;
       }
