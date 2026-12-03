@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Сапёр</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        min-height: 100vh;
+        margin: 0;
+        padding: 32px 16px;
+        color: #172554;
+        background: linear-gradient(135deg, #dbeafe, #fce7f3 55%, #fef3c7);
+      }
+
+      .panel {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: center;
+        font-size: 18px;
+        font-weight: bold;
+        padding: 14px 20px;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 8px 24px rgba(30, 64, 175, 0.12);
+      }
+
+      button {
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 9px;
+        color: white;
+        background: #7c3aed;
+        box-shadow: 0 3px 0 #5b21b6;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #6d28d9;
+      }
+
+      button:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #5b21b6;
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(9, 36px);
+        gap: 3px;
+        padding: 8px;
+        border: 1px solid #1d4ed8;
+        border-radius: 12px;
+        background: #2563eb;
+        box-shadow: 0 12px 28px rgba(30, 64, 175, 0.25);
+      }
+
+      .cell {
+        width: 36px;
+        height: 36px;
+        border: 2px solid #bfdbfe;
+        border-radius: 5px;
+        background: linear-gradient(145deg, #60a5fa, #3b82f6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .cell.open {
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        cursor: default;
+      }
+
+      .cell.mine {
+        border-color: #ef4444;
+        background: #fecaca;
+      }
+
+      .cell.open:not(.mine) {
+        color: #1d4ed8;
+      }
+
+      .record {
+        padding: 12px 18px;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        border-radius: 12px;
+        color: #86198f;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 6px 18px rgba(157, 23, 77, 0.12);
+        font-size: 17px;
+        font-weight: bold;
+      }
+
+      .cell.number-1 {
+        color: #2563eb;
+      }
+
+      .cell.number-2 {
+        color: #16a34a;
+      }
+
+      .cell.number-3 {
+        color: #dc2626;
+      }
+
+      .cell.number-4 {
+        color: #7c3aed;
+      }
+
+      .cell.number-5 {
+        color: #c2410c;
+      }
+
+      .cell.number-6 {
+        color: #0891b2;
+      }
+
+      .cell.number-7 {
+        color: #334155;
+      }
+
+      .cell.number-8 {
+        color: #64748b;
+      }
+
+      @media (max-width: 420px) {
+        .panel {
+          justify-content: center;
+          gap: 12px;
+          font-size: 16px;
+        }
+
+        .board {
+          grid-template-columns: repeat(9, min(36px, calc((100vw - 60px) / 9)));
+          padding: 6px;
+        }
+
+        .cell {
+          width: min(36px, calc((100vw - 60px) / 9));
+          height: min(36px, calc((100vw - 60px) / 9));
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="panel">
+      <div>Мин: <span id="mines-left">10</span></div>
+      <button id="reset">Новая игра</button>
+      <div>Статус: <span id="status">Играем</span></div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="record">Рекорд: <span id="record">0</span> мин</div>
+
+    <script>
+      const ROWS = 9;
+      const COLS = 9;
+      const MINES = 10;
+
+      let grid = [];
+      let gameOver = false;
+      let openedCount = 0;
+
+      const boardEl = document.getElementById('board');
+      const minesLeftEl = document.getElementById('mines-left');
+      const statusEl = document.getElementById('status');
+      const recordEl = document.getElementById('record');
+      const resetBtn = document.getElementById('reset');
+      const RECORD_KEY = 'minesweeper-best-correct-flags';
+      let record = Number(localStorage.getItem(RECORD_KEY));
+      if (!Number.isSafeInteger(record) || record < 0) record = 0;
+      recordEl.textContent = record;
+
+      function updateRecord() {
+        const correctlyFlaggedMines = grid.flat().filter(cell => cell.mine && cell.flag).length;
+        if (correctlyFlaggedMines > record) {
+          record = correctlyFlaggedMines;
+          localStorage.setItem(RECORD_KEY, record);
+          recordEl.textContent = record;
+        }
+      }
+
+      function initGame() {
+        grid = [];
+        gameOver = false;
+        openedCount = 0;
+        statusEl.textContent = 'Играем';
+        minesLeftEl.textContent = MINES;
+        boardEl.innerHTML = '';
+
+        for (let r = 0; r < ROWS; r++) {
+          const row = [];
+          for (let c = 0; c < COLS; c++) {
+            const el = document.createElement('div');
+            el.className = 'cell';
+            el.addEventListener('click', () => handleLeftClick(r, c));
+            el.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              handleRightClick(r, c);
+            });
+            boardEl.appendChild(el);
+            row.push({ r, c, mine: false, open: false, flag: false, count: 0, el });
+          }
+          grid.push(row);
+        }
+
+        let placed = 0;
+        while (placed < MINES) {
+          const r = Math.floor(Math.random() * ROWS);
+          const c = Math.floor(Math.random() * COLS);
+          if (!grid[r][c].mine) {
+            grid[r][c].mine = true;
+            placed++;
+          }
+        }
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (!grid[r][c].mine) {
+              grid[r][c].count = getNeighbors(r, c).filter(n => n.mine).length;
+            }
+          }
+        }
+      }
+
+      function getNeighbors(r, c) {
+        const neighbors = [];
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+              neighbors.push(grid[nr][nc]);
+            }
+          }
+        }
+        return neighbors;
+      }
+
+      function handleLeftClick(r, c) {
+        const cell = grid[r][c];
+        if (gameOver || cell.open || cell.flag) return;
+
+        cell.open = true;
+        cell.el.classList.add('open');
+
+        if (cell.mine) {
+          gameOver = true;
+          cell.el.classList.add('mine');
+          cell.el.textContent = '💣';
+          statusEl.textContent = 'Поражение';
+          revealAllMines();
+          updateRecord();
+          return;
+        }
+
+        openedCount++;
+        if (cell.count > 0) {
+          cell.el.classList.add(`number-${cell.count}`);
+          cell.el.textContent = cell.count;
+        } else {
+          getNeighbors(r, c).forEach(n => handleLeftClick(n.r, n.c));
+        }
+
+        if (openedCount === ROWS * COLS - MINES) {
+          gameOver = true;
+          statusEl.textContent = 'Победа!';
+          updateRecord();
+        }
+      }
+
+      function handleRightClick(r, c) {
+        const cell = grid[r][c];
+        if (gameOver || cell.open) return;
+
+        cell.flag = !cell.flag;
+        cell.el.textContent = cell.flag ? '🚩' : '';
+        const flagsCount = grid.flat().filter(item => item.flag).length;
+        minesLeftEl.textContent = MINES - flagsCount;
+      }
+
+      function revealAllMines() {
+        grid.flat().forEach(cell => {
+          if (cell.mine && !cell.open) {
+            cell.el.classList.add('open');
+            cell.el.textContent = '💣';
+          }
+        });
+      }
+
+      resetBtn.addEventListener('click', initGame);
+      initGame();
+    </script>
+  </body>
+
+</html>
