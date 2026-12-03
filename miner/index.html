@@ -58,6 +58,31 @@
         box-shadow: 0 1px 0 #5b21b6;
       }
 
+      #sound-toggle {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        padding: 8px;
+        place-items: center;
+      }
+
+      #sound-toggle svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      #sound-toggle .sound-muted {
+        display: none;
+      }
+
+      #sound-toggle.muted .sound-waves {
+        display: none;
+      }
+
+      #sound-toggle.muted .sound-muted {
+        display: block;
+      }
+
       .board {
         display: grid;
         grid-template-columns: repeat(9, 36px);
@@ -93,6 +118,11 @@
       .cell.mine {
         border-color: #ef4444;
         background: #fecaca;
+      }
+
+      .cell.correct-flag {
+        border-color: #16a34a;
+        background: #dcfce7;
       }
 
       .cell.open:not(.mine) {
@@ -171,6 +201,13 @@
     <div class="panel">
       <div>Мин: <span id="mines-left">10</span></div>
       <button id="reset">Новая игра</button>
+      <button id="sound-toggle" type="button" aria-label="Выключить звук" aria-pressed="true" title="Выключить звук">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 10v4h3l5 4V6l-5 4H4z" fill="currentColor"></path>
+          <path class="sound-waves" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+          <path class="sound-muted" d="M4 4 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path>
+        </svg>
+      </button>
       <div><span id="status">Играем</span></div>
     </div>
     <div class="board" id="board"></div>
@@ -190,10 +227,33 @@
       const statusEl = document.getElementById('status');
       const recordEl = document.getElementById('record');
       const resetBtn = document.getElementById('reset');
+      const soundToggleBtn = document.getElementById('sound-toggle');
       const RECORD_KEY = 'minesweeper-best-correct-flags';
+      const SOUND_KEY = 'minesweeper-sound-enabled';
+      const sounds = {
+        pop: new Audio('sounds/pop.mp3'),
+        explosion: new Audio('sounds/explosion.mp3')
+      };
+      let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'false';
       let record = Number(localStorage.getItem(RECORD_KEY));
       if (!Number.isSafeInteger(record) || record < 0) record = 0;
       recordEl.textContent = record;
+      updateSoundToggle();
+
+      function updateSoundToggle() {
+        const label = soundEnabled ? 'Выключить звук' : 'Включить звук';
+        soundToggleBtn.setAttribute('aria-label', label);
+        soundToggleBtn.title = label;
+        soundToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
+        soundToggleBtn.classList.toggle('muted', !soundEnabled);
+      }
+
+      function playSound(name) {
+        if (!soundEnabled) return;
+
+        const audio = sounds[name].cloneNode();
+        audio.play().catch(error => console.error(`Не удалось воспроизвести звук "${name}":`, error));
+      }
 
       function updateRecord() {
         const correctlyFlaggedMines = grid.flat().filter(cell => cell.mine && cell.flag).length;
@@ -262,7 +322,9 @@
         return neighbors;
       }
 
-      function handleLeftClick(r, c) {
+      function handleLeftClick(r, c, soundBatch) {
+        const isRootCall = !soundBatch;
+        soundBatch = soundBatch || { count: 0 };
         const cell = grid[r][c];
         if (gameOver || cell.open || cell.flag) return;
 
@@ -274,23 +336,32 @@
           cell.el.classList.add('mine');
           cell.el.textContent = '💣';
           statusEl.textContent = 'Поражение';
+          playSound('explosion');
           revealAllMines();
           updateRecord();
           return;
         }
 
+        soundBatch.count++;
         openedCount++;
         if (cell.count > 0) {
           cell.el.classList.add(`number-${cell.count}`);
           cell.el.textContent = cell.count;
         } else {
-          getNeighbors(r, c).forEach(n => handleLeftClick(n.r, n.c));
+          getNeighbors(r, c).forEach(n => handleLeftClick(n.r, n.c, soundBatch));
         }
 
         if (openedCount === ROWS * COLS - MINES) {
           gameOver = true;
           statusEl.textContent = 'Победа!';
           updateRecord();
+        }
+
+        if (isRootCall) {
+          const soundCount = Math.min(soundBatch.count, 3);
+          for (let i = 0; i < soundCount; i++) {
+            setTimeout(() => playSound('pop'), i * 65);
+          }
         }
       }
 
@@ -300,13 +371,16 @@
 
         cell.flag = !cell.flag;
         cell.el.textContent = cell.flag ? '🚩' : '';
+        playSound('pop');
         const flagsCount = grid.flat().filter(item => item.flag).length;
         minesLeftEl.textContent = MINES - flagsCount;
       }
 
       function revealAllMines() {
         grid.flat().forEach(cell => {
-          if (cell.mine && !cell.open) {
+          if (cell.mine && cell.flag) {
+            cell.el.classList.add('correct-flag');
+          } else if (cell.mine && !cell.open) {
             cell.el.classList.add('open');
             cell.el.textContent = '💣';
           }
@@ -314,6 +388,12 @@
       }
 
       resetBtn.addEventListener('click', initGame);
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem(SOUND_KEY, String(soundEnabled));
+        updateSoundToggle();
+        playSound('pop');
+      });
       initGame();
     </script>
   </body>
