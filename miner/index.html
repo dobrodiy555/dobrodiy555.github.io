@@ -3,6 +3,7 @@
 
   <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Сапёр</title>
     <style>
       * {
@@ -142,6 +143,11 @@
       }
 
       @media (max-width: 420px) {
+        body {
+          gap: 12px;
+          padding: 24px 12px;
+        }
+
         .panel {
           justify-content: center;
           gap: 12px;
@@ -165,7 +171,7 @@
     <div class="panel">
       <div>Мин: <span id="mines-left">10</span></div>
       <button id="reset">Новая игра</button>
-      <div>Статус: <span id="status">Играем</span></div>
+      <div><span id="status">Играем</span></div>
     </div>
     <div class="board" id="board"></div>
     <div class="record">Рекорд: <span id="record">0</span> мин</div>
