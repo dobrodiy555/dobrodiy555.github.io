@@ -38,7 +38,7 @@
       }
 
       button {
-        padding: 9px 16px;
+        padding: 12px 20px;
         border: 0;
         border-radius: 9px;
         color: white;
@@ -200,18 +200,23 @@
   <body>
     <div class="panel">
       <div>Мин: <span id="mines-left">10</span></div>
+
       <button id="reset">Новая игра</button>
+
       <button id="sound-toggle" type="button" aria-label="Выключить звук" aria-pressed="true" title="Выключить звук">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 10v4h3l5 4V6l-5 4H4z" fill="currentColor"></path>
-          <path class="sound-waves" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
-          <path class="sound-muted" d="M4 4 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path>
+          <path class="sound-waves" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" fill="none"
+            stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+          <path class="sound-muted" d="M4 4 20 20" fill="none" stroke="currentColor" stroke-linecap="round"
+            stroke-width="2.5"></path>
         </svg>
       </button>
       <div><span id="status">Играем</span></div>
     </div>
     <div class="board" id="board"></div>
-    <div class="record">Рекорд: <span id="record">0</span> мин</div>
+    <div class="record">Рекорд: <span id="record-time" hidden>--:-- · </span><span id="record-mines">0</span> мин</div>
+    <div><span id="elapsed-time">00:00</span></div>
 
     <script>
       const ROWS = 9;
@@ -221,15 +226,20 @@
       let grid = [];
       let gameOver = false;
       let openedCount = 0;
+      let gameStartedAt = null;
+      let timerInterval = null;
 
       const boardEl = document.getElementById('board');
       const minesLeftEl = document.getElementById('mines-left');
+      const elapsedTimeEl = document.getElementById('elapsed-time');
       const statusEl = document.getElementById('status');
-      const recordEl = document.getElementById('record');
+      const recordTimeEl = document.getElementById('record-time');
+      const recordMinesEl = document.getElementById('record-mines');
       const resetBtn = document.getElementById('reset');
       const soundToggleBtn = document.getElementById('sound-toggle');
-      const RECORD_KEY = 'minesweeper-best-correct-flags';
+      const RECORD_KEY = 'minesweeper-best-time';
       const SOUND_KEY = 'minesweeper-sound-enabled';
+      const MINES_RECORD_KEY = 'minesweeper-best-correct-flags';
       const sounds = {
         pop: new Audio('sounds/pop.mp3'),
         explosion: new Audio('sounds/explosion.mp3'),
@@ -237,9 +247,13 @@
         victory: new Audio('sounds/victory.mp3')
       };
       let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'false';
-      let record = Number(localStorage.getItem(RECORD_KEY));
-      if (!Number.isSafeInteger(record) || record < 0) record = 0;
-      recordEl.textContent = record;
+      const savedRecord = localStorage.getItem(RECORD_KEY);
+      let record = savedRecord === null ? null : Number(savedRecord);
+      if (!Number.isSafeInteger(record) || record < 1) record = null;
+      let recordMines = Number(localStorage.getItem(MINES_RECORD_KEY));
+      if (!Number.isSafeInteger(recordMines) || recordMines < 0 || recordMines > MINES) recordMines = 0;
+      recordMinesEl.textContent = recordMines;
+      updateRecordDisplay();
       updateSoundToggle();
 
       function updateSoundToggle() {
@@ -257,12 +271,59 @@
         audio.play().catch(error => console.error(`Не удалось воспроизвести звук "${name}":`, error));
       }
 
-      function updateRecord() {
-        const correctlyFlaggedMines = grid.flat().filter(cell => cell.mine && cell.flag).length;
-        if (correctlyFlaggedMines > record) {
-          record = correctlyFlaggedMines;
+      function formatTime(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+        const seconds = (totalSeconds % 60).toString().padStart(2, '0');
+        return `${minutes}:${seconds}`;
+      }
+
+      function updateRecordDisplay() {
+        recordTimeEl.hidden = recordMines < MINES || record === null;
+        if (!recordTimeEl.hidden) {
+          recordTimeEl.textContent = `${formatTime(record)} · `;
+        }
+      }
+
+      function getElapsedSeconds() {
+        return Math.floor((Date.now() - gameStartedAt) / 1000);
+      }
+
+      function updateElapsedTime() {
+        if (gameStartedAt !== null) {
+          elapsedTimeEl.textContent = formatTime(getElapsedSeconds());
+        }
+      }
+
+      function startTimer() {
+        if (gameStartedAt !== null) return;
+
+        gameStartedAt = Date.now();
+        updateElapsedTime();
+        timerInterval = setInterval(updateElapsedTime, 250);
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        updateElapsedTime();
+      }
+
+      function updateTimeRecord(completionTime) {
+        completionTime = Math.max(1, completionTime);
+        if (record === null || completionTime < record) {
+          record = completionTime;
           localStorage.setItem(RECORD_KEY, record);
-          recordEl.textContent = record;
+          updateRecordDisplay();
+        }
+      }
+
+      function updateMinesRecord() {
+        const correctlyFlaggedMines = grid.flat().filter(cell => cell.mine && cell.flag).length;
+        if (correctlyFlaggedMines > recordMines) {
+          recordMines = correctlyFlaggedMines;
+          localStorage.setItem(MINES_RECORD_KEY, recordMines);
+          recordMinesEl.textContent = recordMines;
+          updateRecordDisplay();
         }
       }
 
@@ -270,6 +331,10 @@
         grid = [];
         gameOver = false;
         openedCount = 0;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        gameStartedAt = null;
+        elapsedTimeEl.textContent = '00:00';
         statusEl.textContent = 'Играем';
         minesLeftEl.textContent = MINES;
         boardEl.innerHTML = '';
@@ -324,12 +389,24 @@
         return neighbors;
       }
 
+      function finishVictory() {
+        if (gameOver) return;
+
+        gameOver = true;
+        statusEl.textContent = 'Победа!';
+        stopTimer();
+        playSound('victory');
+        updateTimeRecord(getElapsedSeconds());
+        updateMinesRecord();
+      }
+
       function handleLeftClick(r, c, soundBatch) {
         const isRootCall = !soundBatch;
         soundBatch = soundBatch || { count: 0 };
         const cell = grid[r][c];
         if (gameOver || cell.open || cell.flag) return;
 
+        startTimer();
         cell.open = true;
         cell.el.classList.add('open');
 
@@ -338,9 +415,10 @@
           cell.el.classList.add('mine');
           cell.el.textContent = '💣';
           statusEl.textContent = 'Поражение';
+          stopTimer();
           playSound('explosion');
           revealAllMines();
-          updateRecord();
+          updateMinesRecord();
           return;
         }
 
@@ -353,12 +431,7 @@
           getNeighbors(r, c).forEach(n => handleLeftClick(n.r, n.c, soundBatch));
         }
 
-        if (!gameOver && openedCount === ROWS * COLS - MINES) {
-          gameOver = true;
-          statusEl.textContent = 'Победа!';
-          playSound('victory');
-          updateRecord();
-        }
+        if (!gameOver && openedCount === ROWS * COLS - MINES) finishVictory();
 
         if (isRootCall) {
           const soundCount = Math.min(soundBatch.count, 3);
@@ -372,11 +445,15 @@
         const cell = grid[r][c];
         if (gameOver || cell.open) return;
 
+        startTimer();
         cell.flag = !cell.flag;
         cell.el.textContent = cell.flag ? '🚩' : '';
         playSound(cell.flag ? 'flag' : 'pop');
         const flagsCount = grid.flat().filter(item => item.flag).length;
         minesLeftEl.textContent = MINES - flagsCount;
+
+        const correctlyFlaggedMines = grid.flat().filter(item => item.mine && item.flag).length;
+        if (flagsCount === MINES && correctlyFlaggedMines === MINES) finishVictory();
       }
 
       function revealAllMines() {
