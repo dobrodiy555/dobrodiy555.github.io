@@ -396,6 +396,9 @@
         statusEl.textContent = 'Победа!';
         stopTimer();
         playSound('victory');
+        grid.flat().forEach(cell => {
+          if (cell.mine && cell.flag) cell.el.classList.add('correct-flag');
+        });
         updateTimeRecord(getElapsedSeconds());
         updateMinesRecord();
       }
