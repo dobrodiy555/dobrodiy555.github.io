@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="de">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>B2 Allgemein – Sprechen Teil 2</title>
+    <style>
+      :root {
+        --navy: #183b56;
+        --blue: #2563eb;
+        --teal: #0f766e;
+        --bg: #f4f7fb;
+        --line: #dbe4ee;
+        --muted: #64748b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: #1f2937;
+        font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      header {
+        background: linear-gradient(125deg, #183b56, #2563eb);
+        color: #fff;
+        padding: 38px 20px;
+      }
+
+      .hero,
+      main,
+      nav {
+        max-width: 1050px;
+        margin: auto;
+      }
+
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        font-size: .78rem;
+        opacity: .85;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 5vw, 3rem);
+        line-height: 1.1;
+        margin: .5rem 0;
+      }
+
+      header p {
+        max-width: 750px;
+        color: #e5efff;
+      }
+
+      main {
+        padding: 24px 16px 60px;
+      }
+
+      nav {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 0 auto 22px;
+      }
+
+      nav a {
+        color: var(--navy);
+        background: #e7eef8;
+        text-decoration: none;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: .9rem;
+      }
+
+      section {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: clamp(18px, 3vw, 28px);
+        margin: 18px auto;
+        box-shadow: 0 4px 16px #17324d08;
+      }
+
+      h2 {
+        color: var(--navy);
+        font-size: 1.55rem;
+        margin: 0 0 14px;
+      }
+
+      h3 {
+        font-size: 1.1rem;
+        margin: 20px 0 8px;
+        color: #244b68;
+      }
+
+      .lead {
+        color: var(--muted);
+        margin-top: -5px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+      }
+
+      .mini {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        background: #fbfdff;
+      }
+
+      .pill {
+        display: inline-block;
+        background: #e0f2fe;
+        color: #075985;
+        border-radius: 999px;
+        padding: 3px 9px;
+        font-size: .82rem;
+      }
+
+      .callout {
+        border-left: 4px solid var(--teal);
+        background: #f0fdfa;
+        padding: 13px 16px;
+        border-radius: 0 10px 10px 0;
+      }
+
+      .warning {
+        border-left-color: #d97706;
+        background: #fffbeb;
+      }
+
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+
+      button {
+        border: 0;
+        border-radius: 9px;
+        background: var(--blue);
+        color: #fff;
+        padding: 10px 15px;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: #e8eef6;
+        color: var(--navy);
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 150px;
+        resize: vertical;
+        padding: 12px 14px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        font: inherit;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px #2563eb20;
+      }
+
+      .checklist label {
+        display: flex;
+        gap: 10px;
+        margin: 9px 0;
+        align-items: flex-start;
+      }
+
+      .checklist input {
+        margin-top: 6px;
+      }
+
+      .timer {
+        font-size: 2rem;
+        font-variant-numeric: tabular-nums;
+        font-weight: 750;
+        color: var(--navy);
+      }
+
+      details {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 13px;
+        margin: 9px 0;
+      }
+
+      summary {
+        cursor: pointer;
+        color: #244b68;
+        font-weight: 650;
+      }
+
+      footer {
+        text-align: center;
+        color: var(--muted);
+        padding: 24px;
+      }
+
+      @media(max-width:600px) {
+        body {
+          font-size: 15px;
+        }
+
+        header {
+          padding: 28px 16px;
+        }
+
+        main {
+          padding: 14px 10px 36px;
+        }
+
+        section {
+          padding: 17px 14px;
+          border-radius: 14px;
+        }
+
+        nav a {
+          font-size: .82rem;
+          padding: 8px 11px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        textarea {
+          min-height: 190px;
+        }
+
+        .controls button {
+          flex: 1 1 auto;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        nav,
+        .controls,
+        button,
+        footer {
+          display: none !important;
+        }
+
+        section {
+          box-shadow: none;
+          break-inside: avoid;
+          border: 1px solid #aaa;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="hero">
+        <div class="eyebrow">Deutsch B2 · Allgemeine Prüfungsvorbereitung</div>
+        <h1>Sprechen – Teil 2</h1>
+        <p>Meinung vertreten, Argumente vergleichen und gemeinsam eine Lösung finden.</p>
+      </div>
+    </header>
+    <main>
+      <nav>
+        <a href="#aufgaben">Aufgaben</a>
+        <a href="#tipps">Tipps</a>
+        <a href="#redemittel">Redemittel</a>
+        <a href="#familie">Dialog 1</a>
+        <a href="#leben">Dialog 2</a>
+        <a href="#check">Selbstkontrolle</a>
+      </nav>
+
+      <section id="aufgaben">
+        <h2>1. Übungsaufgaben</h2>
+        <p class="lead">Lesen Sie beide langen Texte vollständig. Diskutieren Sie anschließend die Themen und notieren
+          Sie
+          einen eigenen kurzen Konspekt.</p>
+        <article class="mini">
+          <span class="pill">Aufgabe A</span>
+          <h3>Familie oder Single?</h3>
+          <p>Das klassische Familienmodell – Eltern, die ein Leben lang zusammenbleiben, und zwei bis drei Kinder, die
+            sich später um ihre alten Eltern kümmern – war lange Zeit eine weit verbreitete Vorstellung von Glück und
+            Stabilität. Doch in der heutigen Gesellschaft stellt sich die Frage, ob dieses Konzept noch realistisch ist.
+          </p>
+          <p>Viele junge Menschen wünschen sich eine dauerhafte Partnerschaft und eine Familie, doch die Realität sieht
+            oft anders aus. Während die Zahl der Eheschließungen weiter sinkt, steigt die Zahl der Singles
+            kontinuierlich an. Laut aktuellen Statistiken leben mittlerweile fast 40 % der Haushalte in Deutschland
+            allein. Weitere 30 % bestehen aus kinderlosen Paaren oder Wohngemeinschaften, während nur noch etwa 15 % der
+            Haushalte klassische Familien mit Kindern sind. Diese Entwicklung wirft Fragen auf: Haben sich die
+            Wertvorstellungen der jungen Generation verändert? Bedeutet Unabhängigkeit heute mehr als Verantwortung?</p>
+          <p>Ein Grund für diese Entwicklung ist die Unsicherheit in der modernen Arbeitswelt. Früher konnte man nach
+            einer Ausbildung oder einem Studium mit einer festen Arbeitsstelle rechnen, die finanzielle Stabilität für
+            eine Familie bot. Heute hingegen verlangen Unternehmen von ihren Mitarbeitern Flexibilität und Mobilität.
+            Viele Menschen wechseln regelmäßig den Job, was eine langfristige Familienplanung erschwert.</p>
+          <p>Die Angst vor finanzieller Unsicherheit führt dazu, dass viele junge Menschen die Familiengründung
+            aufschieben oder sich bewusst für ein Leben ohne Kinder entscheiden. Doch was bedeutet das für die Zukunft?
+            Wird unsere Gesellschaft in einigen Jahren überwiegend aus Singles bestehen? Oder wird sich ein neues Modell
+            des Zusammenlebens etablieren, das den veränderten Lebensbedingungen besser entspricht?</p>
+          <p>Die Entscheidung zwischen einem Leben als Single oder in einer Familie ist heute komplexer denn je. Während
+            Unabhängigkeit und Freiheit verlockend sind, bieten Familie und Partnerschaft emotionale Stabilität. Die
+            Frage bleibt: Welchen Weg wird die Gesellschaft in Zukunft bevorzugen?</p>
+        </article>
+        <h3>Stichpunkte zum Thema „Familie oder Single?“</h3>
+        <div class="grid">
+          <div class="mini">
+            <h3>Kerninformationen</h3>
+            <ul>
+              <li>klassisches Familienmodell: Eltern bleiben zusammen; Kinder kümmern sich später um die Eltern</li>
+              <li>dieses Modell ist heute weniger verbreitet</li>
+              <li>mehr Singles, weniger Eheschließungen und klassische Familien</li>
+              <li>fast 40 % der Haushalte: allein lebende Menschen</li>
+              <li>unklare Zukunft und neue Lebensformen</li>
+            </ul>
+          </div>
+          <div class="mini">
+            <h3>Ursachen und Folgen</h3>
+            <ul>
+              <li>Unsicherheit auf dem Arbeitsmarkt</li>
+              <li>Flexibilität und Mobilität der Arbeitnehmerinnen und Arbeitnehmer</li>
+              <li>häufiger Arbeitsplatzwechsel erschwert Familienplanung</li>
+              <li>Familiengründung wird aufgeschoben</li>
+              <li>bewusste Entscheidung für ein Leben ohne Kinder</li>
+            </ul>
+          </div>
+          <div class="mini">
+            <h3>Argumente für die Diskussion</h3>
+            <ul>
+              <li>Familie: emotionale Stabilität und gegenseitige Unterstützung</li>
+              <li>Singleleben: Unabhängigkeit und Freiheit</li>
+              <li>Nachteile: Einsamkeit bzw. finanzielle und organisatorische Belastung</li>
+              <li>mögliche Alternative: Patchworkfamilie, WG, Paar ohne Kinder</li>
+              <li>Staat: flexible Arbeit und bezahlbare Kinderbetreuung</li>
+            </ul>
+          </div>
+        </div>
+        <article class="mini">
+          <span class="pill">Aufgabe B</span>
+          <h3>Langes Leben – Fluch oder Segen?</h3>
+          <p>Was bedeutet es eigentlich, alt zu sein? Während man früher den Lebensabend mit dem sechzigsten Lebensjahr
+            assoziierte, beginnt das „hohe Alter“ heute oft erst ab 80 Jahren. Der Fortschritt in Medizin, Hygiene und
+            Technologie trägt maßgeblich dazu bei, dass die Lebenserwartung steigt und immer mehr Menschen ein sehr
+            hohes Alter erreichen. Doch stellt sich die Frage: Ist ein extrem langes Leben tatsächlich wünschenswert?
+          </p>
+          <p>Wissenschaftler forschen intensiv daran, den Alterungsprozess zu verlangsamen. In Laboren gelang es, die
+            Lebenszeit von Versuchstieren erheblich zu verlängern. Spezielle Züchtungen von Mäusen überleben ihre
+            Artgenossen um ein Drittel länger, allerdings nur unter streng kontrollierten Bedingungen. Da Mäuse und
+            Menschen genetische Ähnlichkeiten aufweisen, hoffen viele, dass diese Fortschritte eines Tages auf den
+            Menschen übertragbar sein könnten. Aber wollen wir das wirklich?</p>
+          <p>Der Traum vom langen Leben ist nicht für alle Menschen eine erfreuliche Vorstellung. Während einige von 150
+            oder mehr Lebensjahren träumen, betrachten andere dies als eine Horrorvision. Mit steigendem Alter nehmen
+            oft körperliche Einschränkungen zu: Gelenke verschleißen, das Gehör lässt nach, die Sehfähigkeit nimmt ab.
+            Dank moderner Technik gibt es inzwischen künstliche Hüftgelenke, Hörgeräte und sogar Organtransplantationen,
+            die den Menschen länger aktiv halten. Doch bedeutet das auch ein erfüllteres Leben?</p>
+          <p>Neben den medizinischen Möglichkeiten stellen sich ethische Fragen: Soll die Natur durch Technik ersetzt
+            werden? Menschen, die sich vor dem Älterwerden fürchten, investieren bereits heute in Schönheitsoperationen,
+            Haartransplantationen und künstliche Jugendlichkeit. Doch was ist das Ziel? Ein Körper, der ewig lebt, aber
+            von Ersatzteilen besteht? Vielleicht ist es an der Zeit, das Altern nicht als Krankheit zu sehen, die es zu
+            besiegen gilt, sondern als natürlichen Teil des Lebens zu akzeptieren.</p>
+        </article>
+        <h3>Stichpunkte zum Thema „Langes Leben – Fluch oder Segen?“</h3>
+        <div class="grid">
+          <div class="mini">
+            <h3>Entwicklung und Fortschritt</h3>
+            <ul>
+              <li>hohes Alter beginnt heute oft erst ab 80 Jahren</li>
+              <li>Medizin, Hygiene und Technik erhöhen die Lebenserwartung</li>
+              <li>Alterungsprozess soll wissenschaftlich verlangsamt werden</li>
+              <li>Versuchstiere können ihr Leben deutlich verlängern</li>
+              <li>Erkenntnisse sind nicht automatisch auf Menschen übertragbar</li>
+            </ul>
+          </div>
+          <div class="mini">
+            <h3>Vor- und Nachteile</h3>
+            <ul>
+              <li>Vorteil: mehr Zeit für Familie, Arbeit und persönliche Ziele</li>
+              <li>Nachteile: körperliche Einschränkungen und Verlust von Seh- und Hörfähigkeit</li>
+              <li>Implantate und Organe können aktiv halten</li>
+              <li>nicht jede Verlängerung bedeutet bessere Lebensqualität</li>
+              <li>ständige medizinische Eingriffe können den Alltag belasten</li>
+            </ul>
+          </div>
+          <div class="mini">
+            <h3>Ethik und mögliche Kriterien</h3>
+            <ul>
+              <li>soll Technik die Natur ersetzen?</li>
+              <li>wer entscheidet über kostenintensive Behandlungen?</li>
+              <li>Selbstbestimmung des Patienten oder der Patientin beachten</li>
+              <li>nur bei realistischen Chancen auf Lebensqualität eingreifen</li>
+              <li>Altern nicht als Niederlage, sondern als natürlicher Lebensabschnitt</li>
+            </ul>
+          </div>
+        </div>
+        <h3>Prüfungsnah reagieren</h3>
+        <ol>
+          <li>Präsentieren Sie Ihre Meinung kurz und verständlich.</li>
+          <li>Nennen Sie mindestens einen Vorteil und einen Nachteil.</li>
+          <li>Belegen Sie Ihre Argumente mit einem Beispiel.</li>
+          <li>Reagieren Sie auf die Meinung der anderen Person.</li>
+          <li>Stellen Sie mindestens eine offene Rückfrage.</li>
+          <li>Fassen Sie das Gespräch zusammen und schlagen Sie einen Kompromiss vor.</li>
+        </ol>
+      </section>
+
+      <section id="tipps">
+        <h2>2. Tipps für die mündliche Prüfung</h2>
+        <div class="grid">
+          <div class="mini">
+            <h3>Vor dem Gespräch</h3>
+            <ul>
+              <li>Notieren Sie nur Stichpunkte, keine ganzen Sätze.</li>
+              <li>Sammeln Sie eine Meinung, zwei Argumente, ein Beispiel und eine Alternative.</li>
+              <li>Bereiten Sie mehrere Fragen vor.</li>
+            </ul>
+          </div>
+          <div class="mini">
+            <h3>Während des Gesprächs</h3>
+            <ul>
+              <li>Hören Sie aktiv zu und beziehen Sie sich auf die Partneraussage.</li>
+              <li>Nutzen Sie Übergänge: einerseits – andererseits – deshalb.</li>
+              <li>Widersprechen Sie höflich und begründen Sie Ihre Sicht.</li>
+              <li>Vermeiden Sie Monologe: die Prüfung ist ein Dialog.</li>
+            </ul>
+          </div>
+          <div class="mini">
+            <h3>Sprache und Wirkung</h3>
+            <ul>
+              <li>Strukturieren Sie mit „erstens“, „außerdem“, „andererseits“, „abschließend“.</li>
+              <li>Sprechen Sie mit normalem Tempo und deutlicher Aussprache.</li>
+              <li>Bei Unsicherheit: „Lassen Sie mich kurz überlegen.“</li>
+              <li>Bleiben Sie auch bei Stress höflich und sachlich.</li>
+            </ul>
+          </div>
+          <div class="mini">
+            <h3>Häufige Fehler</h3>
+            <ul>
+              <li>Nur Ja/Nein sagen oder pauschal urteilen.</li>
+              <li>Das Gegenargument ignorieren.</li>
+              <li>Die eigene Lösung nicht begründen oder zusammenfassen.</li>
+              <li>Den Partner oder die Partnerin das Gespräch allein führen lassen.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout warning"><b>Merksatz:</b> Nicht nur grammatische Korrektheit zählt, sondern auch
+          Interaktion,
+          Argumententwicklung, Rückfragen und die Suche nach einem gemeinsamen Ergebnis.</div>
+      </section>
+
+      <section id="redemittel">
+        <h2>3. Redemittel für Teil 2</h2>
+        <div class="grid">
+          <div class="mini">
+            <h3>Meinung einführen</h3>
+            <p>Ich sehe das eher positiv / kritisch, weil …</p>
+            <p>Meiner Meinung nach hängt das von … ab.</p>
+            <p>Ich bin davon überzeugt, dass …</p>
+          </div>
+          <div class="mini">
+            <h3>Argumentieren</h3>
+            <p>Ein wichtiger Vorteil ist, dass …</p>
+            <p>Dagegen spricht allerdings, dass …</p>
+            <p>Das lässt sich am Beispiel von … erkennen.</p>
+          </div>
+          <div class="mini">
+            <h3>Reagieren</h3>
+            <p>Da stimme ich Ihnen zu, allerdings …</p>
+            <p>Ich verstehe Ihren Punkt, sehe es aber etwas anders.</p>
+            <p>Das ist ein guter Einwand. Gleichzeitig sollte man bedenken, dass …</p>
+          </div>
+          <div class="mini">
+            <h3>Nachfragen</h3>
+            <p>Wie sehen Sie die Situation genau?</p>
+            <p>Was meinen Sie mit …?</p>
+            <p>Wie würden Sie in einem solchen Fall entscheiden?</p>
+          </div>
+          <div class="mini">
+            <h3>Kompromisse finden</h3>
+            <p>Vielleicht könnten wir einen Mittelweg finden.</p>
+            <p>Wir könnten uns darauf einigen, dass …</p>
+            <p>Eine praktische Lösung wäre, …</p>
+          </div>
+          <div class="mini">
+            <h3>Zusammenfassen</h3>
+            <p>Wir sind uns darin einig, dass …</p>
+            <p>Zusammenfassend könnte man sagen, dass …</p>
+            <p>Als nächsten Schritt würde ich vorschlagen, …</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="familie">
+        <h2>4. Musterdialog: Familie oder Single?</h2>
+        <div class="callout"><b>Ausgangssituation:</b> Die Teilnehmenden sollen entscheiden, welches Lebensmodell heute
+          besser zu den veränderten Lebensbedingungen passt. Entscheidend sind Argumente, Rückfragen und ein Kompromiss.
+        </div>
+        <div class="mini">
+          <p><b>A:</b> Sollen wir zuerst über die Vorteile des Familienlebens sprechen? Meine Erfahrung ist, dass
+            Familie emotionale Stabilität bieten kann.</p>
+          <p><b>B:</b> Das stimmt, aber Stabilität hängt nicht nur von der Familienform ab. Auch Freunde oder
+            Gemeinschaften können emotionalen Rückhalt geben. Wie wichtig ist Ihnen finanzielle Sicherheit?</p>
+          <p><b>A:</b> Für viele ist sie entscheidend. Ein festes Einkommen erleichtert die Familienplanung.
+            Andererseits kann Unsicherheit dazu führen, dass Menschen keine Kinder bekommen möchten.</p>
+          <p><b>B:</b> Da stimme ich Ihnen teilweise zu. Allerdings wäre ein einfaches Modell aus „Familie oder Single“
+            zu eng. Es gibt auch Patchworkfamilien, Wohngemeinschaften oder Paare ohne Kinder.</p>
+          <p><b>A:</b> Ein guter Einwand. Vielleicht könnten wir ein flexibles Modell vorschlagen: feste Unterstützung
+            durch Familie oder Netzwerke und zugleich persönliche Freiheit.</p>
+          <p><b>B:</b> Das halte ich für realistisch. Wir könnten uns darauf einigen, dass die Gesellschaft solche
+            Lebensformen stärker unterstützt, zum Beispiel durch flexible Arbeitszeiten und bezahlbare Kinderbetreuung.
+          </p>
+          <p><b>A:</b> Einverstanden. Zusammenfassend bieten Familie und Gemeinschaften beide Unterstützung, aber
+            finanzielle und berufliche Sicherheit sind dafür sehr wichtig.</p>
+        </div>
+        <details>
+          <summary>Weitere mögliche Fragen zum Thema</summary>
+          <ul>
+            <li>Welche Rolle spielen Geld und Wohnraum bei der Entscheidung?</li>
+            <li>Kann Unabhängigkeit auch Einsamkeit bedeuten?</li>
+            <li>Sollte der Staat neue Lebensformen stärker fördern?</li>
+            <li>Wie lässt sich Beruf und Pflege älterer Angehöriger vereinbaren?</li>
+            <li>Wird eine Partnerschaft ohne Kinder heute anders bewertet als früher?</li>
+          </ul>
+        </details>
+      </section>
+
+      <section id="leben">
+        <h2>5. Musterdialog: Langes Leben – Fluch oder Segen?</h2>
+        <div class="callout"><b>Ausgangssituation:</b> Die Teilnehmenden sollen beurteilen, ob medizinische Maßnahmen
+          zur
+          Lebensverlängerung uneingeschränkt begrüßt werden sollten.</div>
+        <div class="mini">
+          <p><b>A:</b> Ich halte die Verlängerung des Lebens grundsätzlich für positiv, weil mehr Zeit für Familie,
+            Arbeit oder persönliche Ziele möglich ist.</p>
+          <p><b>B:</b> Verstehe ich Sie richtig, dass Sie jedes technische Mittel unterstützen würden?</p>
+          <p><b>A:</b> Nicht unbedingt. Ein langer Lebensabschnitt ist nur dann sinnvoll, wenn die Lebensqualität
+            erhalten bleibt. Bei starken Schmerzen oder schweren Einschränkungen wäre ich kritisch.</p>
+          <p><b>B:</b> Da stimme ich Ihnen zu. Man sollte aber auch die Kosten berücksichtigen. Wer entscheidet, ob eine
+            teure Behandlung finanziert wird?</p>
+          <p><b>A:</b> Das sollte nicht allein der Markt entscheiden. Ärztinnen und Ärzte, Patientinnen und Patienten
+            sowie Angehörige könnten gemeinsam entscheiden. Wichtig wären Selbstbestimmung und realistische Chancen auf
+            Lebensqualität.</p>
+          <p><b>B:</b> Das ist ein überzeugendes Argument. Allerdings könnten solche Entscheidungen zu Konflikten
+            führen, wenn die Vorstellungen der Beteiligten auseinandergehen.</p>
+          <p><b>A:</b> Dann brauchen wir klare ethische Leitlinien und ausführliche Beratung. Als Kompromiss könnten wir
+            sagen: Lebensverlängerung ja, wenn der Wille des Menschen und eine angemessene Lebensqualität im Vordergrund
+            stehen.</p>
+          <p><b>B:</b> Einverstanden. Zusammenfassend ist lange Lebenszeit kein Selbstzweck, sondern die Lebensqualität
+            sollte entscheidend sein.</p>
+        </div>
+        <details>
+          <summary>Weitere mögliche Fragen zum Thema</summary>
+          <ul>
+            <li>Wer sollte die Kosten für medizinische Maßnahmen tragen?</li>
+            <li>Wann wird Altern zu einem medizinischen Problem?</li>
+            <li>Welche Rolle spielen Angehörige bei der Entscheidung?</li>
+            <li>Wie kann die Gesellschaft mit mehr älteren Menschen umgehen?</li>
+            <li>Werden Renten- und Gesundheitssysteme mit einer höheren Lebenserwartung zurechtkommen?</li>
+          </ul>
+        </details>
+      </section>
+
+      <section id="check">
+        <h2>6. Selbstkontrolle</h2>
+        <div class="checklist">
+          <label><input type="checkbox">Ich habe meine Meinung klar formuliert.</label>
+          <label><input type="checkbox">Ich habe Argumente mit Beispielen verbunden.</label>
+          <label><input type="checkbox">Ich habe auf meinen Gesprächspartner oder meine Gesprächspartnerin
+            reagiert.</label>
+          <label><input type="checkbox">Ich habe offene Fragen gestellt.</label>
+          <label><input type="checkbox">Ich habe höflich widersprochen oder zugestimmt.</label>
+          <label><input type="checkbox">Ich habe Vor- und Nachteile berücksichtigt.</label>
+          <label><input type="checkbox">Ich habe einen Kompromiss oder eine gemeinsame Lösung vorgeschlagen.</label>
+          <label><input type="checkbox">Ich habe das Gespräch am Ende zusammengefasst.</label>
+        </div>
+      </section>
+      <footer>Deutsch B2 · Sprechen – Teil 2 · Interaktives Training</footer>
+    </main>
+  </body>
+
+</html>
